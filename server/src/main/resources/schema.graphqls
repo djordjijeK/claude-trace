@@ -1,0 +1,69 @@
+type Query {
+    recordings: [String!]!
+}
+
+type Mutation {
+    startRun(input: StartRunInput!): ID!
+    cancelRun(runId: ID!): Boolean!
+}
+
+type Subscription {
+    runEvents(runId: ID!): RunEvent!
+}
+
+input StartRunInput {
+    prompt: String!
+    sessionId: ID
+}
+
+union RunEvent = AgentText | ToolCall | ToolResult | SubagentEnded | RunEnded
+
+interface ClaudeEvent {
+    parentToolUseId: ID
+}
+
+type AgentText implements ClaudeEvent {
+    parentToolUseId: ID
+    text: String!
+}
+
+type ToolCall implements ClaudeEvent {
+    parentToolUseId: ID
+    toolUseId: ID!
+    name: String!
+    input: String!
+}
+
+type ToolResult implements ClaudeEvent {
+    parentToolUseId: ID
+    toolUseId: ID!
+    content: String!
+    isError: Boolean!
+}
+
+type SubagentEnded implements ClaudeEvent {
+    parentToolUseId: ID
+    toolUseId: ID!
+    status: String!
+    durationMillis: Int!
+    toolUses: Int!
+}
+
+type RunStats {
+    sessionId: ID!
+    costUsd: Float!
+    durationMillis: Int!
+    turns: Int!
+}
+
+type RunEnded {
+    status: RunStatus!
+    error: String
+    stats: RunStats
+}
+
+enum RunStatus {
+    FINISHED
+    FAILED
+    CANCELLED
+}
