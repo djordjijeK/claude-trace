@@ -15,18 +15,7 @@ import org.reactivestreams.Publisher;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-
 public final class GraphQlHandler implements HttpHandler {
-    
-
-    private record GraphQlRequest(String query, String operationName, Map<String, Object> variables) {
-
-        GraphQlRequest {
-            variables = variables == null ? Map.of() : variables;
-        }
-
-    }
-    
     private final GraphQL graphQL;
     private final JsonMapper json;
 
@@ -106,5 +95,11 @@ public final class GraphQlHandler implements HttpHandler {
     @SuppressWarnings("unchecked")
     private static Flow.Publisher<ExecutionResult> asFlow(Publisher<?> publisher) {
         return FlowAdapters.toFlowPublisher((Publisher<ExecutionResult>) publisher);
+    }
+
+    private record GraphQlRequest(String query, String operationName, Map<String, Object> variables) {
+        GraphQlRequest {
+            variables = variables == null ? Map.of() : variables;
+        }
     }
 }

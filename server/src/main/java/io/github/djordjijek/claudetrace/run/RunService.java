@@ -1,5 +1,6 @@
 package io.github.djordjijek.claudetrace.run;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -7,6 +8,7 @@ import java.util.concurrent.Flow.Publisher;
 import java.util.concurrent.atomic.AtomicReference;
 
 import io.github.djordjijek.claudetrace.agent.AgentRunner;
+import io.github.djordjijek.claudetrace.agent.ReplayAgentRunner;
 import io.github.djordjijek.claudetrace.agent.RunRequest;
 import io.github.djordjijek.claudetrace.event.EventParser;
 import io.github.djordjijek.claudetrace.event.EventParser.JsonEvent;
@@ -16,7 +18,6 @@ import io.github.djordjijek.claudetrace.event.RunEvent.RunStats;
 import io.github.djordjijek.claudetrace.exceptions.AgentException;
 
 public final class RunService {
-
     private final AgentRunner agentRunner;
     private final EventParser eventParser;
     private final Map<String, Run> runs;
@@ -25,6 +26,14 @@ public final class RunService {
         this.agentRunner = agentRunner;
         this.eventParser = new EventParser();
         this.runs = new ConcurrentHashMap<>();
+    }
+
+    public List<String> recordingNames() {
+        if (agentRunner instanceof ReplayAgentRunner) {
+            return ((ReplayAgentRunner)agentRunner).recordingNames();
+        }
+
+        return List.of();
     }
 
     public String start(RunRequest runRequest) {
@@ -43,7 +52,6 @@ public final class RunService {
 
     public Publisher<RunEvent> events(String runId) {
         Run run = runs.get(runId);
-
         if (run == null) {
             throw new IllegalArgumentException("No run with id " + runId);
         }
@@ -53,7 +61,6 @@ public final class RunService {
 
     public boolean cancel(String runId) {
         Run run = runs.get(runId);
-
         if (run == null) {
             return false;
         }
@@ -66,8 +73,8 @@ public final class RunService {
         AtomicReference<RunStats> stats = new AtomicReference<>();
 
         try {
-            agentRunner.run(runRequest, line -> {
-                JsonEvent jsonEvent = eventParser.parse(line);
+            agentRunner.run(runRequest, onAgentEvent -> {
+                JsonEvent jsonEvent = eventParser.parse(onAgentEvent);
                 jsonEvent.claudeEvents().forEach(runPublisher::add);
 
                 if (jsonEvent.runStats() != null) {
@@ -76,13 +83,10 @@ public final class RunService {
             });
 
             return RunEnded.finished(stats.get());
-
         } catch (AgentException exception) {
             return RunEnded.failed(exception.getMessage(), stats.get());
-
         } catch (InterruptedException exception) {
             return RunEnded.cancelled(stats.get());
-
         } catch (RuntimeException exception) {
             return RunEnded.failed("Unexpected error: " + exception, stats.get());
         }

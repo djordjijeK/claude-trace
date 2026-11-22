@@ -3,9 +3,8 @@ package io.github.djordjijek.claudetrace.event;
 import java.util.Objects;
 
 public sealed interface RunEvent permits RunEvent.ClaudeEvent, RunEvent.RunEnded {
-
-    sealed interface ClaudeEvent extends RunEvent permits RunEvent.AgentText, RunEvent.ToolCall, RunEvent.ToolResult, RunEvent.SubagentEnded {
-
+    sealed interface ClaudeEvent extends RunEvent
+            permits RunEvent.AgentText, RunEvent.ToolCall, RunEvent.ToolResult, RunEvent.SubagentEnded {
         String parentToolUseId();
     }
 
@@ -13,12 +12,13 @@ public sealed interface RunEvent permits RunEvent.ClaudeEvent, RunEvent.RunEnded
 
     record ToolCall(String parentToolUseId, String toolUseId, String name, String input) implements ClaudeEvent {}
 
-    record ToolResult(String parentToolUseId, String toolUseId, String content, boolean isError) implements ClaudeEvent {}
+    record ToolResult(String parentToolUseId, String toolUseId, String content, boolean isError)
+            implements ClaudeEvent {}
 
-    record SubagentEnded(String parentToolUseId, String toolUseId, String status, int durationMillis, int toolUses) implements ClaudeEvent {}
+    record SubagentEnded(String parentToolUseId, String toolUseId, String status, int durationMillis, int toolUses)
+            implements ClaudeEvent {}
 
     record RunStats(String sessionId, double costUsd, int durationMillis, int turns) {
-
         public static RunStats combine(RunStats total, RunStats next) {
             if (total == null) {
                 return next;
@@ -33,7 +33,6 @@ public sealed interface RunEvent permits RunEvent.ClaudeEvent, RunEvent.RunEnded
     }
 
     record RunEnded(RunStatus status, String error, RunStats stats) implements RunEvent {
-
         public RunEnded {
             Objects.requireNonNull(status, "status");
 

@@ -4,13 +4,12 @@ import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Flow.Publisher;
 import java.util.concurrent.Flow.Subscriber;
 import java.util.concurrent.Flow.Subscription;
+import java.util.concurrent.LinkedBlockingQueue;
 
 final class BlockingSubscriber<T> implements Subscriber<T>, AutoCloseable {
-
     private final BlockingQueue<Signal<T>> signals;
     private final CompletableFuture<Subscription> subscription;
 
@@ -58,11 +57,11 @@ final class BlockingSubscriber<T> implements Subscriber<T>, AutoCloseable {
         subscription.thenAccept(Subscription::cancel);
     }
 
-    private sealed interface Signal<T> permits Item, Completed, Failed { }
+    private sealed interface Signal<T> permits Item, Completed, Failed {}
 
-    private record Item<T>(T value) implements Signal<T> { }
+    private record Item<T>(T value) implements Signal<T> {}
 
-    private record Completed<T>() implements Signal<T> { }
+    private record Completed<T>() implements Signal<T> {}
 
-    private record Failed<T>(Throwable error) implements Signal<T> { }
+    private record Failed<T>(Throwable error) implements Signal<T> {}
 }

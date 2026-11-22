@@ -13,7 +13,7 @@ final class SseWriter {
 
     void send(String event, String data) throws IOException {
         StringBuilder frame = new StringBuilder("event: ").append(event).append("\n");
-        
+
         for (String line : data.split("\n")) {
             frame.append("data: ").append(line).append("\n");
         }

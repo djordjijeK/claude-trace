@@ -5,6 +5,5 @@ import java.util.function.Consumer;
 import io.github.djordjijek.claudetrace.exceptions.AgentException;
 
 public interface AgentRunner {
-
-    void run(RunRequest runRequest, Consumer<String> onLine) throws AgentException, InterruptedException;
+    void run(RunRequest runRequest, Consumer<String> onAgentEvent) throws AgentException, InterruptedException;
 }

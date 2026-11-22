@@ -11,8 +11,7 @@ import java.util.stream.Stream;
 
 import io.github.djordjijek.claudetrace.exceptions.AgentException;
 
-public final class ReplayRunner implements AgentRunner {
-
+public final class ReplayAgentRunner implements AgentRunner {
     private static final String EXTENSION = ".jsonl";
     private static final Path DEFAULT_RECORDINGS_DIRECTORY = Path.of("../recordings");
     private static final Duration DEFAULT_DELAY_BETWEEN_EVENTS = Duration.ofMillis(500);
@@ -20,11 +19,11 @@ public final class ReplayRunner implements AgentRunner {
     private final Path recordingsDirectory;
     private final Duration delayBetweenEvents;
 
-    public ReplayRunner() {
+    public ReplayAgentRunner() {
         this(DEFAULT_RECORDINGS_DIRECTORY, DEFAULT_DELAY_BETWEEN_EVENTS);
     }
 
-    public ReplayRunner(Path recordingsDirectory, Duration delayBetweenEvents) {
+    public ReplayAgentRunner(Path recordingsDirectory, Duration delayBetweenEvents) {
         this.recordingsDirectory = recordingsDirectory;
         this.delayBetweenEvents = delayBetweenEvents;
     }
@@ -42,7 +41,7 @@ public final class ReplayRunner implements AgentRunner {
     }
 
     @Override
-    public void run(RunRequest runRequest, Consumer<String> onLine) throws AgentException, InterruptedException {
+    public void run(RunRequest runRequest, Consumer<String> onAgentEvent) throws AgentException, InterruptedException {
         String name = runRequest.prompt().strip();
         List<String> availableRecordings = recordingNames();
 
@@ -50,8 +49,8 @@ public final class ReplayRunner implements AgentRunner {
             throw new AgentException("No recording named '%s'. Try one of: %s".formatted(name, String.join(", ", availableRecordings)));
         }
 
-        for (String eventLine : readEvents(recordingsDirectory.resolve(name + EXTENSION))) {
-            onLine.accept(eventLine);
+        for (String agentEvent : readEvents(recordingsDirectory.resolve(name + EXTENSION))) {
+            onAgentEvent.accept(agentEvent);
             Thread.sleep(delayBetweenEvents);
         }
     }
@@ -63,5 +62,4 @@ public final class ReplayRunner implements AgentRunner {
             throw new AgentException("Could not read recording " + file, exception);
         }
     }
-
 }
