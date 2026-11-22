@@ -26,7 +26,7 @@ public final class ClaudeAgentRunner implements AgentRunner {
     public ClaudeAgentRunner(Path runsDirectory) {
         this.runsDirectory = runsDirectory.toAbsolutePath();
     }
-    
+
     @Override
     public void run(RunRequest runRequest, Consumer<String> onAgentEvent) throws AgentException, InterruptedException {
         try {

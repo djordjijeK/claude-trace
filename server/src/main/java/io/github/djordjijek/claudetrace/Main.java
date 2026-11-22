@@ -8,7 +8,6 @@ import com.sun.net.httpserver.HttpServer;
 import graphql.GraphQL;
 import io.github.djordjijek.claudetrace.agent.AgentRunner;
 import io.github.djordjijek.claudetrace.agent.ClaudeAgentRunner;
-import io.github.djordjijek.claudetrace.agent.ReplayAgentRunner;
 import io.github.djordjijek.claudetrace.api.GraphQlHandler;
 import io.github.djordjijek.claudetrace.graphql.GraphQlApi;
 import io.github.djordjijek.claudetrace.run.RunService;

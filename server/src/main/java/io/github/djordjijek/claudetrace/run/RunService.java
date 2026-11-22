@@ -29,8 +29,8 @@ public final class RunService {
     }
 
     public List<String> recordingNames() {
-        if (agentRunner instanceof ReplayAgentRunner) {
-            return ((ReplayAgentRunner)agentRunner).recordingNames();
+        if (agentRunner instanceof ReplayAgentRunner replayAgentRunner) {
+            return replayAgentRunner.recordingNames();
         }
 
         return List.of();
