@@ -39,13 +39,13 @@ function parseEvent(text: string): SseEvent {
         }
 
         const field = line.slice(0, colon);
-        const value = line.slice(colon + 1).replace("/^ /", "");
+        const value = line.slice(colon + 1).replace(/^ /, "");
 
         if (field === "event") {
             event = value;
         }
 
-        if (field == "data") {
+        if (field === "data") {
             data.push(value);
         }
     }

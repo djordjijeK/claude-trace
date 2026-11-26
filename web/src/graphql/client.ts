@@ -2,12 +2,12 @@ import { readSseEvents } from "./sse";
 
 const ENDPOINT = "/graphql";
 
-interface GrapQlResponse<T> {
+interface GraphQlResponse<T> {
     data?: T | null;
     errors?: { message: string }[];
 }
 
-export async function Request<T>(query: string, variables: object = {}): Promise<T> {
+export async function request<T>(query: string, variables: object = {}): Promise<T> {
     const response = await post(query, variables, "application/json");
     return unwrap<T>(await response.json());
 }
@@ -45,7 +45,7 @@ async function post(query: string, variables: object, accept: string, signal?: A
     return response;
 }
 
-function unwrap<T>({ data, errors }: GrapQlResponse<T>): T {
+function unwrap<T>({ data, errors }: GraphQlResponse<T>): T {
     if (errors?.length) {
         throw new Error(errors.map((error) => error.message).join("\n"));
     }
