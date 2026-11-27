@@ -6,7 +6,6 @@ export interface Run {
     key: string;
     prompt: string;
     runId: string | null;
-    resumedSession: string | null;
     status: RunStatus;
     error: string | null;
     trace: ClaudeEvent[];
@@ -14,12 +13,11 @@ export interface Run {
     sessionCostBefore: number;
 }
 
-export function newRun(prompt: string, resumedSession: string | null, sessionCostBefore: number): Run {
+export function newRun(prompt: string, sessionCostBefore: number): Run {
     return {
         key: crypto.randomUUID(),
         prompt,
         runId: null,
-        resumedSession,
         status: "RUNNING",
         error: null,
         trace: [],
@@ -33,22 +31,14 @@ export function applyEvent(run: Run, event: RunEvent): Run {
         return run;
     }
 
-    switch (event.__typename) {
-        case "RunEnded":
-            return { ...run, status: event.status, error: event.error, stats: runStats(run, event.stats) };
-        default:
-            return { ...run, trace: [...run.trace, event] };
+    if (event.__typename !== "RunEnded") {
+        return { ...run, trace: [...run.trace, event] };
     }
+
+    const stats = event.stats && { ...event.stats, costUsd: event.stats.costUsd - run.sessionCostBefore };
+    return { ...run, status: event.status, error: event.error, stats };
 }
 
 export function failRun(run: Run, error: string): Run {
     return { ...run, status: "FAILED", error };
-}
-
-function runStats(run: Run, stats: RunStats | null): RunStats | null {
-    if (!stats) {
-        return null;
-    }
-
-    return { ...stats, costUsd: stats.costUsd - run.sessionCostBefore };
 }

@@ -3,53 +3,41 @@ import type { AgentText, ClaudeEvent, SubagentEnded, ToolCall, ToolResult } from
 export type Step = TextStep | ToolStep;
 
 export interface TextStep {
+    id: string;
     agentText: AgentText;
 }
 
 export interface ToolStep {
     toolCall: ToolCall;
-    toolResult?: ToolResult | undefined;
-    subagentEnded?: SubagentEnded | undefined;
+    toolResult?: ToolResult;
+    subagentEnded?: SubagentEnded;
     children: Step[];
 }
 
-interface TraceIndex {
-    actions: Map<string | null, ClaudeEvent[]>;
-    results: Map<string, ToolResult>;
-    subagentEndings: Map<string, SubagentEnded>;
-}
-
-function buildTraceIndex(trace: ClaudeEvent[]): TraceIndex {
-    const traceIndex: TraceIndex = { actions: new Map(), results: new Map(), subagentEndings: new Map() };
+export function buildExecutionTrace(trace: ClaudeEvent[], runKey: string): Step[] {
+    const actions = new Map<string | null, ClaudeEvent[]>();
+    const results = new Map<string, ToolResult>();
+    const subagentEndings = new Map<string, SubagentEnded>();
 
     for (const event of trace) {
         switch (event.__typename) {
             case "ToolResult":
-                traceIndex.results.set(event.toolUseId, event);
+                results.set(event.toolUseId, event);
                 break;
             case "SubagentEnded":
-                traceIndex.subagentEndings.set(event.toolUseId, event);
+                subagentEndings.set(event.toolUseId, event);
                 break;
             default: {
-                const steps = traceIndex.actions.get(event.parentToolUseId) ?? [];
-                steps.push(event);
-
-                traceIndex.actions.set(event.parentToolUseId, steps);
+                const siblings = actions.get(event.parentToolUseId) ?? [];
+                siblings.push(event);
+                actions.set(event.parentToolUseId, siblings);
             }
         }
     }
 
-    return traceIndex;
-}
-
-export function buildExecutionTrace(trace: ClaudeEvent[]): Step[] {
-    const { actions, results, subagentEndings } = buildTraceIndex(trace);
-
-    const toStep = (action: ClaudeEvent): Step =>
+    const toStep = (action: ClaudeEvent, index: number): Step =>
         action.__typename === "AgentText"
-            ? {
-                  agentText: action,
-              }
+            ? { id: `${action.parentToolUseId ?? runKey}-${index}`, agentText: action }
             : {
                   toolCall: action as ToolCall,
                   toolResult: results.get(action.toolUseId),

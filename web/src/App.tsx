@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Icon } from "./components/Icon";
 import { Outline } from "./components/Outline";
 import { Status } from "./components/Status";
@@ -13,14 +13,15 @@ export function App() {
     const { runs, running, canStop, sessionId, send, stop, startOver } = useConversation();
     const [recordings, setRecordings] = useState<string[]>([]);
     const [prompt, setPrompt] = useState("");
+
     const promptBox = useRef<HTMLTextAreaElement>(null);
+
     useFollowLatest(runs);
 
     useEffect(() => {
         fetchRecordings().then(setRecordings, () => setRecordings([]));
     }, []);
 
-    // The prompt box starts as one line and grows with its content, up to the CSS max-height.
     useLayoutEffect(() => {
         const box = promptBox.current;
         if (!box) {
@@ -44,29 +45,25 @@ export function App() {
         setPrompt("");
     }
 
-    function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-        if (event.key === "Enter" && !event.shiftKey) {
-            submit(event);
-        }
-    }
-
     return (
         <div className="layout">
             <main className="app">
                 <header className="topbar">
                     <h1>Claude Trace</h1>
+
                     {replay && (
                         <span className="mode">
                             <Icon name="replay" /> replay mode
                         </span>
                     )}
+
                     <button
                         type="button"
                         className="button button--ghost topbar__action"
                         onClick={startOver}
                         disabled={runs.length === 0 || running}
                     >
-                        <Icon name="plus" /> New conversation
+                        <Icon name="plus" /> Start new conversation
                     </button>
                 </header>
 
@@ -89,7 +86,7 @@ export function App() {
                         ref={promptBox}
                         value={prompt}
                         onChange={(event) => setPrompt(event.target.value)}
-                        onKeyDown={onKeyDown}
+                        onKeyDown={(event) => event.key === "Enter" && !event.shiftKey && submit(event)}
                         placeholder={sessionId ? "type a follow-up…" : replay ? "type a recording name…" : "ask the agent…"}
                         rows={1}
                         autoFocus
@@ -113,7 +110,7 @@ export function App() {
 }
 
 function RunView({ run }: { run: Run }) {
-    const steps = useMemo(() => buildExecutionTrace(run.trace), [run.trace]);
+    const steps = useMemo(() => buildExecutionTrace(run.trace, run.key), [run.trace, run.key]);
 
     return (
         <section className="run" id={`run-${run.key}`}>

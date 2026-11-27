@@ -4,13 +4,13 @@ export interface SseEvent {
 }
 
 export async function* readSseEvents(body: ReadableStream<Uint8Array>): AsyncGenerator<SseEvent> {
-    const bodyStreamReader = body.getReader();
+    const reader = body.getReader();
     const decoder = new TextDecoder();
 
     let buffer = "";
     try {
         while (true) {
-            const { value, done } = await bodyStreamReader.read();
+            const { value, done } = await reader.read();
             if (done) {
                 return;
             }
@@ -24,7 +24,7 @@ export async function* readSseEvents(body: ReadableStream<Uint8Array>): AsyncGen
             }
         }
     } finally {
-        bodyStreamReader.cancel().catch(() => {});
+        reader.cancel().catch(() => {});
     }
 }
 
@@ -50,8 +50,5 @@ function parseEvent(text: string): SseEvent {
         }
     }
 
-    return {
-        event: event,
-        data: data.join("\n"),
-    };
+    return { event, data: data.join("\n") };
 }

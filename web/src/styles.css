@@ -177,6 +177,11 @@ summary {
     background: var(--panel);
 }
 
+.run__prompt > .status {
+    align-self: center;
+    margin-left: auto;
+}
+
 .run__prompt strong {
     color: var(--muted);
     font-size: 13px;
@@ -219,16 +224,21 @@ summary {
     background: var(--panel);
 }
 
-.text pre {
+.text pre,
+.call__input {
     padding: 10px;
     border-radius: var(--radius);
     background: var(--panel);
 }
 
-.call__row summary {
+.call__row summary,
+.subagent > summary {
     display: flex;
     align-items: center;
     gap: 10px;
+}
+
+.call__row summary {
     list-style: none;
 }
 
@@ -247,21 +257,24 @@ summary {
 
 .call__input {
     margin-top: 6px;
-    padding: 10px;
-    border-radius: var(--radius);
-    background: var(--panel);
 }
 
 .tool {
     flex-shrink: 0;
     padding: 1px 8px;
     border-radius: 6px;
-    background: var(--tool-bg);
-    color: var(--tool-ink);
     font: 700 12px/1.7 var(--mono);
 }
 
-.tool--agent {
+/* Tool and agent colours, for the trace labels and the outline pills. */
+.tool,
+.pill--tool {
+    background: var(--tool-bg);
+    color: var(--tool-ink);
+}
+
+.tool--agent,
+.pill--agent {
     background: var(--agent-bg);
     color: var(--agent-ink);
 }
@@ -293,12 +306,6 @@ summary {
 .subagent {
     border-left: 2px solid var(--agent-ink);
     padding-left: 12px;
-}
-
-.subagent > summary {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }
 
 .subagent__count {
@@ -366,7 +373,6 @@ summary {
 }
 
 .composer textarea {
-    display: block;
     flex: 1;
     max-height: 40vh;
     padding: 8px 12px;
@@ -388,7 +394,6 @@ summary {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    align-self: flex-end;
     height: 38px;
     padding: 0 14px;
     border: 1px solid transparent;
@@ -408,7 +413,6 @@ summary {
 }
 
 .button--ghost {
-    align-self: center;
     height: 34px;
     border-color: var(--line);
     background: var(--panel);
@@ -472,14 +476,20 @@ summary {
     padding-top: 10px;
 }
 
-/* The line from the step above into this step. Segments overlap by 1px so no gap shows. */
-.flow__step::before {
+/* Vertical lines: into a step, into a column's first pill, and down a short column to the join. */
+.flow__step::before,
+.flow__branch > .pill::before,
+.flow__tail::before {
     content: "";
     position: absolute;
-    top: -1px;
     left: 50%;
-    height: 12px;
     border-left: 1px solid var(--line-strong);
+}
+
+/* The line from the step above into this step. Segments overlap by 1px so no gap shows. */
+.flow__step::before {
+    top: -1px;
+    height: 12px;
 }
 
 .flow > .flow__step:first-child {
@@ -493,7 +503,6 @@ summary {
 /* No gap between columns: each column pads itself, so the split and join lines stay unbroken. */
 .flow__branches {
     align-items: stretch;
-    gap: 0;
 }
 
 .flow__branch {
@@ -537,12 +546,8 @@ summary {
 }
 
 .flow__branch > .pill::before {
-    content: "";
-    position: absolute;
     bottom: 100%;
-    left: 50%;
     height: 12px;
-    border-left: 1px solid var(--line-strong);
 }
 
 /* A short column keeps its line going down to the join. */
@@ -554,12 +559,8 @@ summary {
 }
 
 .flow__tail::before {
-    content: "";
-    position: absolute;
     top: -1px;
     bottom: 0;
-    left: 50%;
-    border-left: 1px solid var(--line-strong);
 }
 
 .pill {
@@ -584,20 +585,11 @@ summary {
     border-color: currentColor;
 }
 
-.pill--you {
+.pill--you,
+.pill--text {
     background: var(--bg);
     color: var(--muted);
     font-family: var(--sans);
-}
-
-.pill--tool {
-    background: var(--tool-bg);
-    color: var(--tool-ink);
-}
-
-.pill--agent {
-    background: var(--agent-bg);
-    color: var(--agent-ink);
 }
 
 .pill--pending {

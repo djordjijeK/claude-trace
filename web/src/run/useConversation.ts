@@ -18,7 +18,7 @@ export function useConversation() {
     }
 
     async function send(prompt: string) {
-        const run = newRun(prompt, sessionId, sessionCost);
+        const run = newRun(prompt, sessionCost);
         setRuns((all) => [...all, run]);
 
         const controller = new AbortController();

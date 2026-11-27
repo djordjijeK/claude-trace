@@ -1,23 +1,9 @@
 import { request, subscribe } from "../graphql/client";
 import type { RunEvent, StartRunInput } from "./types";
 
-const RECORDINGS = `
-    query Recordings {
-        recordings
-    }
-`;
-
-const START_RUN = `
-    mutation StartRun($input: StartRunInput!) {
-        startRun(input: $input)
-    }
-`;
-
-const CANCEL_RUN = `
-    mutation CancelRun($runId: ID!) {
-        cancelRun(runId: $runId)
-    }
-`;
+const RECORDINGS = "query Recordings { recordings }";
+const START_RUN = "mutation StartRun($input: StartRunInput!) { startRun(input: $input) }";
+const CANCEL_RUN = "mutation CancelRun($runId: ID!) { cancelRun(runId: $runId) }";
 
 const RUN_EVENTS = `
     subscription RunEvents($runId: ID!) {
@@ -60,17 +46,15 @@ const RUN_EVENTS = `
 `;
 
 export async function fetchRecordings(): Promise<string[]> {
-    const data = await request<{ recordings: string[] }>(RECORDINGS);
-    return data.recordings;
+    return (await request<{ recordings: string[] }>(RECORDINGS)).recordings;
 }
 
 export async function startRun(input: StartRunInput): Promise<string> {
-    const data = await request<{ startRun: string }>(START_RUN, { input });
-    return data.startRun;
+    return (await request<{ startRun: string }>(START_RUN, { input })).startRun;
 }
 
 export async function cancelRun(runId: string): Promise<void> {
-    await request<{ cancelRun: boolean }>(CANCEL_RUN, { runId });
+    await request(CANCEL_RUN, { runId });
 }
 
 export async function* followRun(runId: string, signal: AbortSignal): AsyncGenerator<RunEvent> {

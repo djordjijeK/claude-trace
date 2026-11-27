@@ -13,7 +13,7 @@ export function useFollowLatest(content: unknown) {
 
         window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+    }, []); 
 
     useEffect(() => {
         if (following.current) {

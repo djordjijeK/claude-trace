@@ -6,9 +6,9 @@ import { ToolOutput } from "./ToolOutput";
 export function Trace({ steps, running }: { steps: Step[]; running: boolean }) {
     return (
         <div className="trace">
-            {steps.map((step, index) =>
+            {steps.map((step) =>
                 "agentText" in step ? (
-                    <div key={index} className="text">
+                    <div key={step.id} id={`text-${step.id}`} className="text">
                         <Markdown>{step.agentText.text}</Markdown>
                     </div>
                 ) : step.toolCall.name === "Agent" ? (
@@ -67,5 +67,5 @@ function summarize(input: Record<string, unknown>): string {
     const value = key ? input[key] : Object.values(input).find((candidate) => typeof candidate === "string");
     const text = typeof value === "string" ? value : "";
 
-    return text.length > 128 ? `${text.slice(0, 128)}…` : text;
+    return text.length > 64 ? `${text.slice(0, 64)}…` : text;
 }

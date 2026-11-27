@@ -33,8 +33,6 @@ export interface SubagentEnded extends AgentEvent {
     toolUses: number;
 }
 
-export type RunStatus = "FINISHED" | "FAILED" | "CANCELLED";
-
 export interface RunStats {
     sessionId: string;
     costUsd: number;
@@ -44,7 +42,7 @@ export interface RunStats {
 
 export interface RunEnded {
     __typename: "RunEnded";
-    status: RunStatus;
+    status: "FINISHED" | "FAILED" | "CANCELLED";
     error: string | null;
     stats: RunStats | null;
 }
