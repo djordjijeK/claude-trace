@@ -32,6 +32,7 @@ public final class RunPublisher implements Publisher<RunEvent> {
 
         runEvents.add(runEvent);
         subscribers.forEach(publisher -> publisher.submit(runEvent));
+        subscribers.removeIf(publisher -> !publisher.hasSubscribers());
     }
 
     public synchronized void end(RunEnded lastEvent) {

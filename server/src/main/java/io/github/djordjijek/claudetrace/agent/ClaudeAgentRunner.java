@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import io.github.djordjijek.claudetrace.exceptions.AgentException;
@@ -69,6 +70,10 @@ public final class ClaudeAgentRunner implements AgentRunner {
             throw new AgentException("Lost claude's output: " + exception.getCause().getMessage(), exception.getCause());
         } finally {
             process.destroy();
+
+            if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                process.destroyForcibly();
+            }
         }
     }
 
