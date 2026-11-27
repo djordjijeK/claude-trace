@@ -1,0 +1,611 @@
+:root {
+    --bg: #ffffff;
+    --panel: #f6f7f9;
+    --ink: #1e2126;
+    --muted: #646a72;
+    --line: #dee2e7;
+    --line-strong: #c4cad3;
+    --tool-bg: #f5e8e7;
+    --tool-ink: #6e1010;
+    --agent-bg: #eaf1ff;
+    --agent-ink: #0b5ed7;
+    --accent: #8c1515;
+    --ok: #1e7e38;
+    --pending: #b26b00;
+    --pending-bg: #fdf6e7;
+    --error: #a8322e;
+    --error-bg: #fcf3f2;
+    --sans: Lato, Arial, sans-serif;
+    --mono: ui-monospace, Menlo, Monaco, monospace;
+    --radius: 8px;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #15171b;
+        --panel: #1c1f24;
+        --ink: #e6e8eb;
+        --muted: #9aa1aa;
+        --line: #2c3138;
+        --line-strong: #3d434c;
+        --tool-bg: #3a2323;
+        --tool-ink: #f1b8b4;
+        --agent-bg: #1b2a44;
+        --agent-ink: #8db8ff;
+        --accent: #d9534f;
+        --ok: #5cc27b;
+        --pending: #e3a443;
+        --pending-bg: #3a2f1a;
+        --error: #ff8a80;
+        --error-bg: #2d1d1c;
+        color-scheme: dark;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 var(--sans);
+}
+
+code,
+pre {
+    font-family: var(--mono);
+    font-size: 13px;
+}
+
+pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+summary {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--agent-ink);
+    outline-offset: 2px;
+}
+
+.layout {
+    display: flex;
+    gap: 40px;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.app {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 100vh;
+    max-width: 1000px;
+}
+
+@media (max-width: 900px) {
+    .layout {
+        padding: 0 16px;
+    }
+
+    .outline {
+        display: none;
+    }
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--accent);
+}
+
+.mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--agent-bg);
+    color: var(--agent-ink);
+    font-size: 13px;
+}
+
+.topbar__action {
+    margin-left: auto;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 24px 0;
+}
+
+.chip {
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.chip:hover {
+    border-color: var(--agent-ink);
+}
+
+/* One run */
+.run {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.run__prompt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.run__prompt strong {
+    color: var(--muted);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.meta {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.error {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--error);
+    border-radius: var(--radius);
+    background: var(--error-bg);
+    color: var(--error);
+}
+
+.trace {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.text > :first-child {
+    margin-top: 0;
+}
+
+.text > :last-child {
+    margin-bottom: 0;
+}
+
+.text code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--panel);
+}
+
+.text pre {
+    padding: 10px;
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.call__row summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+}
+
+.call__row summary::-webkit-details-marker {
+    display: none;
+}
+
+.call__arg {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.call__input {
+    margin-top: 6px;
+    padding: 10px;
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.tool {
+    flex-shrink: 0;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: var(--tool-bg);
+    color: var(--tool-ink);
+    font: 700 12px/1.7 var(--mono);
+}
+
+.tool--agent {
+    background: var(--agent-bg);
+    color: var(--agent-ink);
+}
+
+/* Tool output, folded when long */
+.output {
+    margin: 6px 0 0 14px;
+    padding: 8px 12px;
+    border-left: 2px solid var(--line);
+    background: var(--panel);
+    border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.output--error {
+    border-left-color: var(--error);
+    background: var(--error-bg);
+    color: var(--error);
+}
+
+.fold {
+    margin-top: 6px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--agent-ink);
+    font-size: 13px;
+}
+
+.subagent {
+    border-left: 2px solid var(--agent-ink);
+    padding-left: 12px;
+}
+
+.subagent > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.subagent__count {
+    flex-shrink: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.subagent__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 0 4px;
+}
+
+.status {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.status--done,
+.status--finished {
+    color: var(--ok);
+}
+
+.status--pending,
+.status--running {
+    color: var(--pending);
+}
+
+.status--error,
+.status--failed {
+    color: var(--error);
+}
+
+.status--unanswered,
+.status--cancelled {
+    color: var(--muted);
+}
+
+.status--pending > :first-child,
+.status--running > :first-child {
+    animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    50% {
+        opacity: 0.25;
+    }
+}
+
+.composer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    margin-top: auto;
+    padding: 12px 0 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+}
+
+.composer textarea {
+    display: block;
+    flex: 1;
+    max-height: 40vh;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    color: var(--ink);
+    font: 15px/20px var(--sans);
+    overflow-y: auto;
+    resize: none;
+}
+
+.composer textarea:focus {
+    border-color: var(--agent-ink);
+    outline: none;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-end;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    transition: filter 0.15s, background 0.15s;
+}
+
+.button:not(:disabled):hover {
+    filter: brightness(1.1);
+}
+
+.button--stop {
+    background: var(--muted);
+}
+
+.button--ghost {
+    align-self: center;
+    height: 34px;
+    border-color: var(--line);
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.button--ghost:not(:disabled):hover {
+    filter: none;
+    border-color: var(--agent-ink);
+    color: var(--agent-ink);
+}
+
+.icon {
+    flex-shrink: 0;
+}
+
+.outline {
+    position: sticky;
+    top: 20px;
+    align-self: flex-start;
+    flex: 0 0 auto;
+    width: max-content;
+    min-width: 280px;
+    max-width: 480px;
+    margin: 20px 0 0 auto;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 14px 12px 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+
+.outline__title {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 14px;
+    font-style: italic;
+}
+
+.outline__empty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* The flow chart: pills stacked on one line, parallel subagents split into columns. */
+/* At least as wide as the panel, wider when the chart needs it: then it scrolls, never clips. */
+.flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+}
+
+.flow__step {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-top: 10px;
+}
+
+/* The line from the step above into this step. Segments overlap by 1px so no gap shows. */
+.flow__step::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    height: 12px;
+    border-left: 1px solid var(--line-strong);
+}
+
+.flow > .flow__step:first-child {
+    padding-top: 0;
+}
+
+.flow > .flow__step:first-child::before {
+    display: none;
+}
+
+/* No gap between columns: each column pads itself, so the split and join lines stay unbroken. */
+.flow__branches {
+    align-items: stretch;
+    gap: 0;
+}
+
+.flow__branch {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 3px 0;
+}
+
+/* Horizontal lines: where the columns split (top) and join again (bottom). */
+.flow__branch::before,
+.flow__branch::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--line-strong);
+}
+
+.flow__branch::before {
+    top: 0;
+}
+
+.flow__branch::after {
+    bottom: 0;
+}
+
+.flow__branch:first-child::before,
+.flow__branch:first-child::after {
+    left: 50%;
+}
+
+.flow__branch:last-child::before,
+.flow__branch:last-child::after {
+    right: 50%;
+}
+
+.flow__branch > .pill {
+    position: relative;
+}
+
+.flow__branch > .pill::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    height: 12px;
+    border-left: 1px solid var(--line-strong);
+}
+
+/* A short column keeps its line going down to the join. */
+.flow__tail {
+    position: relative;
+    flex: 1;
+    align-self: stretch;
+    min-height: 10px;
+}
+
+.flow__tail::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    bottom: 0;
+    left: 50%;
+    border-left: 1px solid var(--line-strong);
+}
+
+.pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    padding: 2px 12px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 12px/1.5 var(--mono);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Pills inside nested columns are smaller, so deep trees still fit. */
+.flow__branch .flow__branch .pill {
+    padding: 1px 7px;
+    font-size: 11px;
+}
+
+.pill:hover {
+    border-color: currentColor;
+}
+
+.pill--you {
+    background: var(--bg);
+    color: var(--muted);
+    font-family: var(--sans);
+}
+
+.pill--tool {
+    background: var(--tool-bg);
+    color: var(--tool-ink);
+}
+
+.pill--agent {
+    background: var(--agent-bg);
+    color: var(--agent-ink);
+}
+
+.pill--pending {
+    border-color: var(--pending);
+    background: var(--pending-bg);
+    color: var(--pending);
+}
+
+.pill--error {
+    border-color: var(--error);
+}
